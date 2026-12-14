@@ -31,22 +31,34 @@ function all(m){return m<0?mods().reduce(function(a,x){return a.concat(x.w)},[])
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
 function img(w){return w.img?'<img src="'+w.img+'">':''}
 function home(){BK=-1;ttl.textContent='Английские слова';back.style.display='none';
-app.innerHTML=BOOKS.map(function(b,i){var n=b.m.reduce(function(s,m){return s+m.w.length},0);return'<button class="b big" onclick="book('+i+')">Слова '+b.t+'<small>'+n+' слов</small></button>'}).join('')}
+var h='<input id="q" placeholder="🔍 Найти тему или слово (например: профессии)" oninput="find(this.value)" style="width:100%;font-size:20px;padding:14px;border:2px solid #1e6fd9;border-radius:12px;margin:4px 0 8px"><div id="chips">';
+['Профессии','Цвета','Погода','Животные','Семья','Еда','Игрушки','Месяцы','Дни недели','Числа'].forEach(function(c){h+='<button onclick="chip(this.textContent)" style="margin:3px;padding:10px 14px;border:0;border-radius:20px;background:#dfe9ff;font-size:17px">'+c+'</button>'});
+h+='</div><div id="res"></div><div id="bks">'+BOOKS.map(function(b,i){var n=b.m.reduce(function(s,m){return s+m.w.length},0);return'<button class="b big" onclick="book('+i+')">Слова '+b.t+'<small>'+n+' слов · оглавление по темам</small></button>'}).join('')+'</div>';app.innerHTML=h}
+function chip(t){var q=document.getElementById('q');q.value=t;find(t)}
+function openMod(b,k){BK=b;menu(k);back.style.display='';ttl.textContent=mods()[k].rt}
+function find(v){v=v.trim().toLowerCase();var r=document.getElementById('res'),c=document.getElementById('chips'),bk=document.getElementById('bks');
+if(!v){r.innerHTML='';c.style.display='';bk.style.display='';return}
+c.style.display='none';bk.style.display='none';var h='',n=0;window.FW=[];
+BOOKS.forEach(function(b,bi){b.m.forEach(function(m,k){var t=(m.rt+' '+m.t+' '+m.ru).toLowerCase();
+if(t.indexOf(v)>=0){h+='<button class="b" onclick="openMod('+bi+','+k+')">'+m.rt+'<small>Слова '+b.t+' · '+m.w.length+' слов</small></button>';n++}
+else m.w.forEach(function(w){if(n<40&&(w.en.toLowerCase().indexOf(v)>=0||w.ru.toLowerCase().indexOf(v)>=0)){FW.push(w);h+='<div class="it" onclick="say(FW['+(FW.length-1)+'])">'+img(w)+'<div><b>'+w.en+'</b><span style="color:#c0392b">'+w.rd+'</span><br>'+w.ru+'<br><small style="color:#667">'+m.rt+', '+b.t+'</small></div></div>';n++}})})});
+r.innerHTML=h||'<p>Ничего не найдено</p>'}
 function book(i){BK=i;lastBack=home;back.style.display='';ttl.textContent='Слова '+BOOKS[i].t;
-var h='<button class="b" onclick="menu(-1)">Все слова<small>'+all(-1).length+' слов</small></button>';
-mods().forEach(function(m,k){h+='<button class="b" onclick="menu('+k+')">'+m.t+'<small>'+m.ru+' · '+m.w.length+' слов</small></button>'});app.innerHTML=h}
-function menu(m){lastBack=function(){book(BK)};ttl.textContent=m<0?'Все слова':mods()[m].t;
+var h='<button class="b" onclick="menu(-1)">Все слова<small>'+all(-1).length+' слов</small></button><h3 style="margin:18px 4px 4px;color:#1e6fd9">Оглавление по темам</h3>',sec=null;
+mods().forEach(function(m,k){if(m.sec&&m.sec!==sec){sec=m.sec;h+='<h4 style="margin:16px 4px 4px;color:#667">'+sec+'</h4>'}
+h+='<button class="b" onclick="menu('+k+')">'+(k+1)+'. '+m.rt+'<small>'+(m.t?m.t+' · ':'')+m.w.length+' слов</small></button>'});app.innerHTML=h}
+function menu(m){lastBack=function(){book(BK)};ttl.textContent=m<0?'Все слова':mods()[m].rt;
 app.innerHTML='<button class="b" onclick="cards('+m+')">Карточки<small>смотреть и слушать</small></button><button class="b" onclick="quiz('+m+')">Проверь себя<small>выбери перевод</small></button><button class="b" onclick="list('+m+')">Список слов</button>'}
 function list(m){var L=all(m);window.LS=L;var h='';L.forEach(function(w,i){h+='<div class="it" onclick="say(LS['+i+'])">'+img(w)+'<div><b>'+w.en+'</b>['+w.tr+'] – '+w.ru+'</div></div>'});app.innerHTML=h}
 function cards(m){var L=shuf(all(m)),i=0,open=false;
-function show(){var w=L[i];app.innerHTML='<div class="card" onclick="T()">'+img(w)+'<div class="en">'+w.en+'</div>'+(open?'<div class="tr">['+w.tr+']</div><div class="ru">'+w.ru+'</div>':'<div class="tr">нажми – узнать перевод</div>')+'</div><div class="row"><button onclick="S()">🔊 Слушать</button></div><div class="row"><button class="r" onclick="N(-1)">←</button><button class="g" onclick="N(1)">Дальше →</button></div><p style="text-align:center">'+(i+1)+' из '+L.length+'</p>';say(w)}
+function show(){var w=L[i];app.innerHTML='<div class="card" onclick="T()">'+img(w)+'<div class="en">'+w.en+'</div><div class="tr" style="font-size:30px">'+w.rd+'</div>'+(open?'<div class="tr" style="color:#667">['+w.tr+']</div><div class="ru">'+w.ru+'</div>':'<div class="tr" style="font-size:16px;color:#667">нажми – узнать перевод</div>')+'</div><div class="row"><button onclick="S()">🔊 Слушать</button></div><div class="row"><button class="r" onclick="N(-1)">←</button><button class="g" onclick="N(1)">Дальше →</button></div><p style="text-align:center">'+(i+1)+' из '+L.length+'</p>';say(w)}
 window.T=function(){open=!open;show2()};
-function show2(){var w=L[i];app.querySelector('.card').innerHTML=img(w)+'<div class="en">'+w.en+'</div>'+(open?'<div class="tr">['+w.tr+']</div><div class="ru">'+w.ru+'</div>':'<div class="tr">нажми – узнать перевод</div>')}
+function show2(){var w=L[i];app.querySelector('.card').innerHTML=img(w)+'<div class="en">'+w.en+'</div><div class="tr" style="font-size:30px">'+w.rd+'</div>'+(open?'<div class="tr" style="color:#667">['+w.tr+']</div><div class="ru">'+w.ru+'</div>':'<div class="tr" style="font-size:16px;color:#667">нажми – узнать перевод</div>')}
 window.S=function(){say(L[i])};window.N=function(d){i=(i+d+L.length)%L.length;open=false;show()};show()}
 function quiz(m){var L=shuf(all(m)),i=0,sc=0,P=all(-1);
 function show(){if(i>=L.length){app.innerHTML='<div class="card"><div class="en">Готово!</div><div class="ru">Верно: '+sc+' из '+L.length+'</div></div><button class="b" onclick="menu('+m+')">Назад</button>';return}
 var w=L[i],o=shuf([w].concat(shuf(P.filter(function(x){return x.ru!=w.ru})).slice(0,3)));window.QW=w;
-app.innerHTML='<div class="card" style="min-height:0">'+img(w)+'<div class="en">'+w.en+'</div><button style="all:unset;font-size:30px" onclick="say(QW)">🔊</button></div>'+o.map(function(x){return'<button class="ans" onclick="A(this,'+(x===w)+')">'+x.ru+'</button>'}).join('');say(w)}
+app.innerHTML='<div class="card" style="min-height:0">'+img(w)+'<div class="en">'+w.en+'</div><div class="tr">'+w.rd+'</div><button style="all:unset;font-size:30px" onclick="say(QW)">🔊</button></div>'+o.map(function(x){return'<button class="ans" onclick="A(this,'+(x===w)+')">'+x.ru+'</button>'}).join('');say(w)}
 window.A=function(b,ok){if(ok){sc++;b.className='ans ok'}else b.className='ans bad';var bs=document.querySelectorAll('.ans');for(var k=0;k<bs.length;k++)bs[k].onclick=null;setTimeout(function(){i++;show()},900)};show()}
 home();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
