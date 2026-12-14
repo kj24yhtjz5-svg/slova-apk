@@ -49,7 +49,7 @@ mods().forEach(function(m,k){if(m.sec&&m.sec!==sec){sec=m.sec;h+='<h4 style="mar
 h+='<button class="b" onclick="menu('+k+')">'+(k+1)+'. '+m.rt+'<small>'+(m.t?m.t+' · ':'')+m.w.length+' слов</small></button>'});app.innerHTML=h}
 function menu(m){lastBack=function(){book(BK)};ttl.textContent=m<0?'Все слова':mods()[m].rt;
 app.innerHTML='<button class="b" onclick="cards('+m+')">Карточки<small>смотреть и слушать</small></button><button class="b" onclick="quiz('+m+')">Проверь себя<small>выбери перевод</small></button><button class="b" onclick="list('+m+')">Список слов</button>'}
-function list(m){var L=all(m);window.LS=L;var h='';L.forEach(function(w,i){h+='<div class="it" onclick="say(LS['+i+'])">'+img(w)+'<div><b>'+w.en+'</b>['+w.tr+'] – '+w.ru+'</div></div>'});app.innerHTML=h}
+function list(m){var L=all(m);window.LS=L;var h='';L.forEach(function(w,i){h+='<div class="it" onclick="say(LS['+i+'])">'+img(w)+'<div><b>'+w.en+'</b> <span style="color:#c0392b">'+w.rd+'</span><br>'+w.ru+'</div></div>'});app.innerHTML=h}
 function cards(m){var L=shuf(all(m)),i=0,open=false;
 function show(){var w=L[i];app.innerHTML='<div class="card" onclick="T()">'+img(w)+'<div class="en">'+w.en+'</div><div class="tr" style="font-size:30px">'+w.rd+'</div>'+(open?'<div class="ru">'+w.ru+'</div>':'<div class="tr" style="font-size:16px;color:#667">нажми – узнать перевод</div>')+'</div><div class="row"><button onclick="S()">🔊 Слушать</button></div><div class="row"><button class="r" onclick="N(-1)">←</button><button class="g" onclick="N(1)">Дальше →</button></div><p style="text-align:center">'+(i+1)+' из '+L.length+'</p>';say(w)}
 window.T=function(){open=!open;show2()};
