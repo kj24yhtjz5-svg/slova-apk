@@ -60,5 +60,5 @@ function show(){if(i>=L.length){app.innerHTML='<div class="card"><div class="en"
 var w=L[i],o=shuf([w].concat(shuf(P.filter(function(x){return x.ru!=w.ru})).slice(0,3)));window.QW=w;
 app.innerHTML='<div class="card" style="min-height:0">'+img(w)+'<div class="en">'+w.en+'</div><div class="tr">'+w.rd+'</div><button style="all:unset;font-size:30px" onclick="say(QW)">🔊</button></div>'+o.map(function(x){return'<button class="ans" onclick="A(this,'+(x===w)+')">'+x.ru+'</button>'}).join('');say(w)}
 window.A=function(b,ok){if(ok){sc++;b.className='ans ok'}else b.className='ans bad';var bs=document.querySelectorAll('.ans');for(var k=0;k<bs.length;k++)bs[k].onclick=null;setTimeout(function(){i++;show()},900)};show()}
-home();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+home();if('serviceWorker' in navigator)(navigator.serviceWorker.register('sw.js'),navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__c)location.reload();window.__c=1}));
 </script></body></html>
