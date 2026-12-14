@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1e6fd9">
+<link rel="manifest" href="manifest.json"><title>Английские слова</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f8ff;color:#1b2a41;font-size:20px}
+header{background:#1e6fd9;color:#fff;padding:14px 16px;font-size:24px;font-weight:bold;display:flex;gap:12px;align-items:center}
+header button{background:none;border:0;color:#fff;font-size:28px}
+.b{display:block;width:100%;padding:18px;margin:10px 0;border:0;border-radius:14px;background:#fff;box-shadow:0 2px 6px #0002;font-size:21px;text-align:left}
+.b small{display:block;color:#667;font-size:16px;margin-top:4px}
+.big{background:#1e6fd9;color:#fff;font-size:28px;text-align:center;padding:28px}.big small{color:#dfe9ff}
+.main{padding:14px;max-width:600px;margin:auto}
+.card{background:#fff;border-radius:20px;box-shadow:0 3px 10px #0003;padding:18px;text-align:center;min-height:420px}
+.card img{max-width:100%;max-height:250px;border-radius:12px}
+.en{font-size:38px;font-weight:bold;color:#1e6fd9;margin:10px 0}.tr{font-size:22px;color:#c0392b}.ru{font-size:30px;margin-top:10px}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1;padding:18px;font-size:22px;border:0;border-radius:14px;background:#1e6fd9;color:#fff}
+.row .g{background:#2e9e5b}.row .r{background:#c0392b}
+.ans{padding:16px;margin:8px 0;border-radius:12px;border:2px solid #1e6fd9;background:#fff;width:100%;font-size:24px}
+.ok{background:#bdf0cd!important}.bad{background:#f7c1bc!important}
+.it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;margin:8px 0}.it img{width:64px;height:64px;object-fit:contain}.it b{display:block;font-size:22px}
+</style></head><body>
+<header><button id="back" style="display:none" onclick="goBack()">←</button><span id="ttl">Английские слова</span></header>
+<div class="main" id="app"></div>
+<script src="data.js"></script>
+<script>
+var app=document.getElementById('app'),ttl=document.getElementById('ttl'),back=document.getElementById('back');
+var BK=0,AU=new Audio(),lastBack=home;
+function goBack(){lastBack()}
+function say(w){AU.pause();if(w.au){AU.src=w.au;AU.play().catch(function(){})}else{try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w.en);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}}
+function mods(){return BOOKS[BK].m}
+function all(m){return m<0?mods().reduce(function(a,x){return a.concat(x.w)},[]):mods()[m].w}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function img(w){return w.img?'<img src="'+w.img+'">':''}
+function home(){BK=-1;ttl.textContent='Английские слова';back.style.display='none';
+app.innerHTML=BOOKS.map(function(b,i){var n=b.m.reduce(function(s,m){return s+m.w.length},0);return'<button class="b big" onclick="book('+i+')">Слова '+b.t+'<small>'+n+' слов</small></button>'}).join('')}
+function book(i){BK=i;lastBack=home;back.style.display='';ttl.textContent='Слова '+BOOKS[i].t;
+var h='<button class="b" onclick="menu(-1)">Все слова<small>'+all(-1).length+' слов</small></button>';
+mods().forEach(function(m,k){h+='<button class="b" onclick="menu('+k+')">'+m.t+'<small>'+m.ru+' · '+m.w.length+' слов</small></button>'});app.innerHTML=h}
+function menu(m){lastBack=function(){book(BK)};ttl.textContent=m<0?'Все слова':mods()[m].t;
+app.innerHTML='<button class="b" onclick="cards('+m+')">Карточки<small>смотреть и слушать</small></button><button class="b" onclick="quiz('+m+')">Проверь себя<small>выбери перевод</small></button><button class="b" onclick="list('+m+')">Список слов</button>'}
+function list(m){var L=all(m);window.LS=L;var h='';L.forEach(function(w,i){h+='<div class="it" onclick="say(LS['+i+'])">'+img(w)+'<div><b>'+w.en+'</b>['+w.tr+'] – '+w.ru+'</div></div>'});app.innerHTML=h}
+function cards(m){var L=shuf(all(m)),i=0,open=false;
+function show(){var w=L[i];app.innerHTML='<div class="card" onclick="T()">'+img(w)+'<div class="en">'+w.en+'</div>'+(open?'<div class="tr">['+w.tr+']</div><div class="ru">'+w.ru+'</div>':'<div class="tr">нажми – узнать перевод</div>')+'</div><div class="row"><button onclick="S()">🔊 Слушать</button></div><div class="row"><button class="r" onclick="N(-1)">←</button><button class="g" onclick="N(1)">Дальше →</button></div><p style="text-align:center">'+(i+1)+' из '+L.length+'</p>';say(w)}
+window.T=function(){open=!open;show2()};
+function show2(){var w=L[i];app.querySelector('.card').innerHTML=img(w)+'<div class="en">'+w.en+'</div>'+(open?'<div class="tr">['+w.tr+']</div><div class="ru">'+w.ru+'</div>':'<div class="tr">нажми – узнать перевод</div>')}
+window.S=function(){say(L[i])};window.N=function(d){i=(i+d+L.length)%L.length;open=false;show()};show()}
+function quiz(m){var L=shuf(all(m)),i=0,sc=0,P=all(-1);
+function show(){if(i>=L.length){app.innerHTML='<div class="card"><div class="en">Готово!</div><div class="ru">Верно: '+sc+' из '+L.length+'</div></div><button class="b" onclick="menu('+m+')">Назад</button>';return}
+var w=L[i],o=shuf([w].concat(shuf(P.filter(function(x){return x.ru!=w.ru})).slice(0,3)));window.QW=w;
+app.innerHTML='<div class="card" style="min-height:0">'+img(w)+'<div class="en">'+w.en+'</div><button style="all:unset;font-size:30px" onclick="say(QW)">🔊</button></div>'+o.map(function(x){return'<button class="ans" onclick="A(this,'+(x===w)+')">'+x.ru+'</button>'}).join('');say(w)}
+window.A=function(b,ok){if(ok){sc++;b.className='ans ok'}else b.className='ans bad';var bs=document.querySelectorAll('.ans');for(var k=0;k<bs.length;k++)bs[k].onclick=null;setTimeout(function(){i++;show()},900)};show()}
+home();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
